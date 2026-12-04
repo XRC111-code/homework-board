@@ -1,0 +1,9 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* KaTeX */
+  .md .katex{font-size:1.05em}
+  .md .katex-display{margin:.35em 0;padding:1px 0;overflow-x:auto;overflow-y:hidden;max-width:100%}
+  .md .katex-display>.katex{white-space:nowrap}
+  .md .katex-error{color:#B05050;font-family:Consolas,monospace;font-size:.9em}
+  .md .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  .md .katex{max-width:100%}
+  .md p .katex,.md li .katex{display:inline-block;max-width:100%;vertical-align:baseline;overflow-x:auto;overflow-y:hidden}

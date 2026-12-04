@@ -1,0 +1,15 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* 响铃提示 */
+  .fs-ring{
+    position:fixed;inset:0;z-index:96;
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:rgba(10,24,20,.94);color:#fff;
+  }
+  /* 全屏时钟里的工具按钮压在页面内容之上 */
+  .fs-clock .fs-tools{z-index:5}
+  .fs-clock .fs-tabs{z-index:5}
+  .fs-ring.show{display:flex}
+  .fs-ring .big{font-size:clamp(28px,7vh,64px);font-weight:700}
+  .fs-ring .sub{font-size:clamp(13px,2vh,18px);color:#B9C6C0}
+  .fs-ring .fs-btn{background:#fff;border-color:#fff;color:#16211D}
+  .fs-ring .fs-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}

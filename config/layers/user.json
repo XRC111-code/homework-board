@@ -1,0 +1,9 @@
+{
+  "_comment": "用户覆盖层（dsh/Cordis 式分层 patch）：只写要改的行，其余继承主清单。可关插件、改插件本地配置。",
+  "plugins": {
+    "md.highlight": { "enabled": true },
+    "clock.world": { "config": { "maxCities": 12 } },
+    "editor.image": { "config": { "maxEdge": 1000, "quality": 0.78, "maxBytes": 266240 } },
+    "md.color": { "config": { "limit": 14 } }
+  }
+}

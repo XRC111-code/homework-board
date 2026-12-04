@@ -1,0 +1,13 @@
+{
+  "_comment": "预发层：默认关闭的可选能力在这里整行打开（dsh 式装配，不改代码）",
+  "plugins": {
+    "md.footnotes": {
+      "enabled": true
+    },
+    "clock.world": {
+      "config": {
+        "maxCities": 20
+      }
+    }
+  }
+}

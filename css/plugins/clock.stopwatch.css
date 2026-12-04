@@ -1,0 +1,18 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* ===== 秒表 ===== */
+  .sw-laps{
+    width:min(520px,92vw);max-height:clamp(90px,22vh,240px);overflow:auto;
+    list-style:none;margin:0;padding:0;
+    border:1px solid var(--line-2);border-radius:9px;background:var(--card);
+    scrollbar-width:thin;
+  }
+  .sw-laps:empty{display:none}
+  .sw-laps li{
+    display:flex;justify-content:space-between;gap:12px;
+    padding:7px 14px;font-size:clamp(11px,1.5vh,13px);
+    font-variant-numeric:tabular-nums;color:var(--ink-2);
+    border-bottom:1px solid var(--line-2);
+  }
+  .sw-laps li:last-child{border-bottom:0}
+  .sw-laps li b{color:var(--ink);font-weight:700}
+  .sw-laps li .lap-diff{color:var(--ink-3);font-size:.92em}

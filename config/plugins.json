@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "title": "今日作业 · 插件版",
+    "appKey": "hwboard",
+    "version": "2.1.0-plugin"
+  },
+  "layers": [
+    "config/layers/user.json"
+  ],
+  "plugins": [
+    {
+      "id": "core.subjects",
+      "module": "js/plugins/core.subjects.js",
+      "name": "学科数据",
+      "order": 10
+    },
+    {
+      "id": "ui.overlay",
+      "module": "js/plugins/ui.overlay.js",
+      "name": "浮层栈",
+      "order": 20
+    },
+    {
+      "id": "ui.toast",
+      "module": "js/plugins/ui.toast.js",
+      "name": "轻提示",
+      "order": 22,
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.toast.css"
+        ]
+      }
+    },
+    {
+      "id": "store.settings",
+      "module": "js/plugins/store.settings.js",
+      "name": "设置仓库",
+      "order": 30,
+      "requires": []
+    },
+    {
+      "id": "store.data",
+      "module": "js/plugins/store.data.js",
+      "name": "数据仓库",
+      "order": 40,
+      "requires": [
+        "core.subjects",
+        "store.settings"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": []
+      }
+    },
+    {
+      "id": "data.backup",
+      "module": "js/plugins/data.backup.js",
+      "name": "备份与恢复",
+      "order": 45,
+      "requires": [
+        "store.data",
+        "store.settings"
+      ]
+    },
+    {
+      "id": "md.core",
+      "module": "js/plugins/md.core.js",
+      "name": "Markdown 渲染内核",
+      "order": 50,
+      "assets": {
+        "scripts": [
+          "assets/vendor/marked.min.js"
+        ],
+        "styles": [
+          "css/plugins/markdown.css"
+        ]
+      }
+    },
+    {
+      "id": "md.math",
+      "module": "js/plugins/md.math.js",
+      "name": "公式语法",
+      "order": 52,
+      "requires": [
+        "md.core"
+      ],
+      "assets": {
+        "scripts": [
+          "assets/vendor/katex.min.js",
+          "assets/vendor/katex-mhchem.min.js"
+        ],
+        "styles": [
+          "assets/vendor/katex.css",
+          "css/plugins/math.css"
+        ]
+      }
+    },
+    {
+      "id": "md.color",
+      "module": "js/plugins/md.color.js",
+      "name": "颜色语法",
+      "order": 53,
+      "requires": [
+        "md.core"
+      ]
+    },
+    {
+      "id": "md.media",
+      "module": "js/plugins/md.media.js",
+      "name": "图片链接语法",
+      "order": 54,
+      "requires": [
+        "md.core"
+      ]
+    },
+    {
+      "id": "md.highlight",
+      "module": "js/plugins/md.highlight.js",
+      "name": "高亮语法",
+      "order": 55,
+      "requires": [
+        "md.core"
+      ]
+    },
+    {
+      "id": "md.footnotes",
+      "module": "js/plugins/md.footnotes.js",
+      "name": "脚注语法",
+      "order": 56,
+      "enabled": false,
+      "requires": [
+        "md.core"
+      ]
+    },
+    {
+      "id": "theme.ui",
+      "module": "js/plugins/theme.ui.js",
+      "name": "外观与显示策略",
+      "order": 60,
+      "requires": [
+        "store.settings"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/theme.css"
+        ]
+      }
+    },
+    {
+      "id": "ui.topbar",
+      "module": "js/plugins/ui.topbar.js",
+      "name": "顶栏骨架",
+      "order": 70,
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.topbar.css"
+        ]
+      }
+    },
+    {
+      "id": "ui.empty",
+      "module": "js/plugins/ui.empty.js",
+      "name": "空状态",
+      "order": 72,
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.empty.css"
+        ]
+      }
+    },
+    {
+      "id": "board.view",
+      "module": "js/plugins/board.view.js",
+      "name": "看板渲染与排版",
+      "order": 80,
+      "requires": [
+        "core.subjects",
+        "store.data",
+        "md.core"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/board.css"
+        ]
+      }
+    },
+    {
+      "id": "viewer.image",
+      "module": "js/plugins/viewer.image.js",
+      "name": "图片查看",
+      "order": 82,
+      "requires": [
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/viewer-image.css"
+        ]
+      }
+    },
+    {
+      "id": "ui.clock",
+      "module": "js/plugins/ui.clock.js",
+      "name": "顶栏时钟",
+      "order": 90,
+      "requires": [
+        "store.settings"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.clock.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.ring",
+      "module": "js/plugins/clock.ring.js",
+      "name": "响铃",
+      "order": 100,
+      "requires": [
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.ring.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.fs",
+      "module": "js/plugins/clock.fs.js",
+      "name": "全屏时钟壳",
+      "order": 105,
+      "requires": [
+        "ui.clock",
+        "store.settings"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.fs.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.countdown",
+      "module": "js/plugins/clock.countdown.js",
+      "name": "倒计时",
+      "order": 106,
+      "requires": [
+        "clock.fs",
+        "clock.ring"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.countdown.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.stopwatch",
+      "module": "js/plugins/clock.stopwatch.js",
+      "name": "秒表",
+      "order": 107,
+      "requires": [
+        "clock.fs"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.stopwatch.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.alarm",
+      "module": "js/plugins/clock.alarm.js",
+      "name": "闹钟",
+      "order": 108,
+      "requires": [
+        "clock.fs",
+        "clock.ring"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.alarm.css"
+        ]
+      }
+    },
+    {
+      "id": "clock.world",
+      "module": "js/plugins/clock.world.js",
+      "name": "世界时钟",
+      "order": 109,
+      "requires": [
+        "clock.fs"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/clock.world.css"
+        ]
+      }
+    },
+    {
+      "id": "fun.birthday",
+      "module": "js/plugins/fun.birthday.js",
+      "name": "生日祝福",
+      "order": 118,
+      "requires": [
+        "ui.overlay",
+        "ui.topbar",
+        "store.settings"
+      ],
+      "config": {
+        "name": "小星",
+        "date": "",
+        "wish": "愿你新的一岁，眼里有光，心中有爱，所求皆如愿，所行化坦途。"
+      },
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/fun.birthday.css"
+        ]
+      }
+    },
+    {
+      "id": "editor.panel",
+      "module": "js/plugins/editor.panel.js",
+      "name": "编辑抽屉",
+      "order": 120,
+      "requires": [
+        "core.subjects",
+        "store.data",
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/editor.panel.css"
+        ]
+      }
+    },
+    {
+      "id": "editor.md",
+      "module": "js/plugins/editor.md.js",
+      "name": "Markdown 编辑器",
+      "order": 122,
+      "requires": [
+        "editor.panel",
+        "md.core",
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/editor.md.css"
+        ]
+      }
+    },
+    {
+      "id": "editor.image",
+      "module": "js/plugins/editor.image.js",
+      "name": "图片上传",
+      "order": 124,
+      "requires": [
+        "editor.md",
+        "md.media"
+      ]
+    },
+    {
+      "id": "editor.latex",
+      "module": "js/plugins/editor.latex.js",
+      "name": "公式编辑器",
+      "order": 126,
+      "requires": [
+        "editor.md",
+        "md.math",
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/editor.latex.css"
+        ]
+      }
+    },
+    {
+      "id": "ui.settings",
+      "module": "js/plugins/ui.settings.js",
+      "name": "设置面板",
+      "order": 140,
+      "requires": [
+        "store.settings",
+        "ui.overlay"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.settings.css"
+        ]
+      }
+    },
+    {
+      "id": "board.clear",
+      "module": "js/plugins/board.clear.js",
+      "name": "清空看板",
+      "order": 142,
+      "requires": [
+        "board.view",
+        "store.data"
+      ]
+    },
+    {
+      "id": "ui.shortcuts",
+      "module": "js/plugins/ui.shortcuts.js",
+      "name": "全局快捷键",
+      "order": 150,
+      "requires": [
+        "ui.overlay"
+      ]
+    },
+    {
+      "id": "ui.plugins",
+      "module": "js/plugins/ui.plugins.js",
+      "name": "插件管理卡片",
+      "order": 160,
+      "requires": [
+        "ui.overlay",
+        "ui.topbar"
+      ],
+      "assets": {
+        "scripts": [],
+        "styles": [
+          "css/plugins/ui.plugins.css"
+        ]
+      }
+    },
+    {
+      "id": "desktop.shell",
+      "module": "js/plugins/desktop.shell.js",
+      "name": "桌面壳桥接",
+      "order": 170,
+      "requires": [],
+      "assets": {
+        "scripts": [],
+        "styles": []
+      }
+    }
+  ]
+}

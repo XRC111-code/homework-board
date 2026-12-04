@@ -1,0 +1,77 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* ===== 显示开关（用 body class 控制，无需重渲染） ===== */
+  body.no-date .meta .dateline{display:none}
+  body.no-stats .meta .statline,
+  body.no-stats .meta .opt{display:none}
+  body.no-icons .card-icon{display:none}
+  body.no-count .card-count{display:none}
+  body.no-index .card-idx{display:none}
+  body.no-scroll .card-body{overflow:hidden}
+  body[data-density="compact"] .card-body .md{line-height:1.5}
+  body[data-density="compact"] .card-body .md p{margin-bottom:.32em}
+  body[data-density="compact"] .md li{margin:.03em 0}
+  body[data-density="roomy"] .card-body .md{line-height:1.85}
+  body[data-density="roomy"] .card-body .md p{margin-bottom:.7em}
+  body[data-density="roomy"] .md li{margin:.24em 0}
+  /* ===== 深色主题 ===== */
+  html[data-theme="dark"]{
+    --bg:#16211D;
+    --card:#1D2A25;
+    --ink:#E6EFEA;
+    --ink-2:#B3C6BC;
+    --ink-3:#8FA49A;
+    --line:#2C3B34;
+    --line-2:#25322C;
+    --accent-soft:#24352E;
+  }
+  html[data-theme="dark"] body{background:var(--bg)}
+  html[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  html[data-theme="dark"] .meta,
+  html[data-theme="dark"] .clock,
+  html[data-theme="dark"] .btn{background:#22302A;border-color:var(--line)}
+  html[data-theme="dark"] .btn:hover{background:#2A3A32;border-color:#3A4C43}
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .md-card,
+  html[data-theme="dark"] .set-card{background:#1B2721;border-color:var(--line)}
+  html[data-theme="dark"] .panel-head,
+  html[data-theme="dark"] .panel-foot,
+  html[data-theme="dark"] .md-head,
+  html[data-theme="dark"] .md-toolbar,
+  html[data-theme="dark"] .md-foot,
+  html[data-theme="dark"] .set-head,
+  html[data-theme="dark"] .set-foot{background:#1F2C26;border-color:var(--line-2)}
+  html[data-theme="dark"] .subj{background:#1F2C26;border-color:var(--line)}
+  html[data-theme="dark"] .subj textarea{background:#16211D;color:var(--ink);border-color:var(--line)}
+  html[data-theme="dark"] #mdInput,
+  html[data-theme="dark"] .md-preview{background:#16211D;color:var(--ink);border-color:var(--line)}
+  html[data-theme="dark"] .md code,
+  html[data-theme="dark"] .md pre,
+  html[data-theme="dark"] .md th{background:#22302A}
+  html[data-theme="dark"] .md th{color:var(--ink)}
+  html[data-theme="dark"] .md-toolbar .tb,
+  html[data-theme="dark"] .md-colorbar .mode,
+  html[data-theme="dark"] .md-colorbar .clr,
+  html[data-theme="dark"] .seg button{background:#22302A;border-color:var(--line);color:var(--ink-2)}
+  html[data-theme="dark"] .md-colorbar{background:#1B2721;border-color:var(--line-2)}
+  html[data-theme="dark"] .set-body{background:#1B2721}
+  html[data-theme="dark"] kbd{background:#2A3A32;color:var(--ink-2)}
+  html[data-theme="dark"] .set-row .note{color:var(--ink-3)}
+  html[data-theme="dark"] .sw2{background:#2A3A32;border-color:#3A4C43}
+  html[data-theme="dark"] .seg{border-color:var(--line)}
+  html[data-theme="dark"] .empty{color:var(--ink)}
+  html[data-theme="dark"] .img-viewer{background:rgba(4,10,8,.92)}
+
+  /* 深色适配补充 */
+  html[data-theme="dark"] .fs-tabs,
+  html[data-theme="dark"] .cd-presets button,
+  html[data-theme="dark"] .cd-custom input,
+  html[data-theme="dark"] .sw-laps,
+  html[data-theme="dark"] .alarm-add,
+  html[data-theme="dark"] .alarm-item,
+  html[data-theme="dark"] .world-item,
+  html[data-theme="dark"] .fs-btn,
+  html[data-theme="dark"] .world-add select{background:#1D2A25;border-color:var(--line);color:var(--ink-2)}
+  html[data-theme="dark"] .alarm-add input,
+  html[data-theme="dark"] .alarm-days button{background:#16211D;border-color:var(--line);color:var(--ink)}
+  html[data-theme="dark"] .fs-btn.primary{background:var(--accent);color:#fff}
+  html[data-theme="dark"] .cd-progress{background:#2A3A32}

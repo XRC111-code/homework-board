@@ -1,0 +1,11 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  .img-viewer{
+    position:fixed;inset:0;z-index:94;display:none;
+    align-items:center;justify-content:center;padding:24px;
+    background:rgba(14,30,24,.86);cursor:zoom-out;
+  }
+  .img-viewer.show{display:flex}
+  .img-viewer img{
+    max-width:100%;max-height:100%;object-fit:contain;
+    border-radius:6px;background:#fff;
+  }

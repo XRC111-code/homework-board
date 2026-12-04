@@ -1,0 +1,117 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* ───────── 公式编辑器（低开销版：无模糊、无动画） ───────── */
+  .latex-modal{
+    position:fixed;inset:0;z-index:70;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    background:rgba(20,42,35,.40);
+    opacity:0;pointer-events:none;
+  }
+  .latex-modal.show{opacity:1;pointer-events:auto}
+  .latex-card{
+    width:min(720px,100%);max-height:min(92vh,820px);
+    display:flex;flex-direction:column;
+    background:#FBFDFC;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(16,44,34,.22);
+    overflow:hidden;
+  }
+  .latex-head{
+    flex:0 0 auto;display:flex;align-items:flex-start;gap:12px;
+    padding:16px 20px 12px;border-bottom:1px solid var(--line-2);
+  }
+  .latex-head h3{font-size:16px;font-weight:700;color:var(--ink)}
+  .latex-head p{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.6}
+  .latex-head p code{
+    font-family:Consolas,monospace;font-size:10.5px;
+    background:#EDF3EF;padding:1px 4px;border-radius:3px;color:var(--ink-2);
+  }
+  .latex-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 18px 4px;display:flex;flex-direction:column;gap:9px}
+
+  .latex-tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .latex-tabs button{
+    font:inherit;font-size:12px;font-weight:600;
+    padding:5px 12px;border-radius:6px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  }
+  .latex-tabs button:hover{background:#F4FAF7;color:var(--ink)}
+  .latex-tabs button.on{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+
+  .latex-palette{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;
+    padding:9px;border-radius:10px;
+    background:#fff;border:1px solid var(--line-2);
+    max-height:148px;overflow:auto;
+  }
+  .latex-palette button{
+    font:inherit;font-size:13px;line-height:1;
+    min-height:34px;display:flex;align-items:center;justify-content:center;
+    border:1px solid #DCE6E1;border-radius:6px;
+    background:#FCFEFD;color:var(--ink);cursor:pointer;
+    padding:0 4px;overflow:hidden;
+  }
+  .latex-palette button:hover{background:#E8F3EE;border-color:#8FC4B0}
+  .latex-palette button:active{background:#DCEFE7}
+
+  #latexInput{
+    width:100%;min-height:72px;max-height:170px;resize:vertical;
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:13.5px;line-height:1.6;color:var(--ink);
+    padding:9px 11px;border-radius:8px;
+    border:1px solid #DCE6E1;background:#fff;outline:0;
+    scrollbar-width:thin;
+  }
+  #latexInput:focus{border-color:#8FC4B0}
+  #latexInput::placeholder{color:#A9BAB1}
+
+  .latex-mode{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+  .latex-mode label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .latex-mode input{accent-color:var(--accent-deep);width:13px;height:13px;margin:0;cursor:pointer}
+  .latex-mode .kbdhint{margin-left:auto;font-size:11px;color:var(--ink-3)}
+
+  .latex-preview{border-radius:8px;background:#fff;border:1px solid var(--line-2);padding:8px 12px 10px}
+  .latex-preview-label{font-size:10.5px;font-weight:600;letter-spacing:.12em;color:var(--ink-3);margin-bottom:5px}
+  .latex-preview-box{
+    min-height:42px;display:flex;align-items:center;justify-content:center;
+    padding:4px 2px;overflow-x:auto;overflow-y:hidden;
+    font-size:17px;color:var(--ink);
+  }
+  .latex-preview-box .katex{font-size:1.16em}
+  .latex-empty{font-size:12px;color:#A9BAB1}
+  .latex-preview-box.err{align-items:flex-start;justify-content:flex-start}
+  .latex-err-msg{
+    font-size:12px;line-height:1.6;color:#A25454;
+    background:#FBECEC;border:1px solid #EFD3D3;
+    border-radius:6px;padding:7px 10px;width:100%;
+    font-family:Consolas,monospace;word-break:break-word;
+  }
+
+  .latex-foot{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:11px 18px calc(13px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-2);
+    background:#FBFDFC;
+  }
+  .latex-foot .grow{flex:1}
+
+  @media (max-width:520px){
+    .latex-modal{padding:0;align-items:flex-end}
+    .latex-card{width:100%;max-height:94vh;border-radius:12px 12px 0 0}
+    .latex-body{padding:11px 13px 2px}
+    .latex-head{padding:14px 14px 10px}
+    .latex-foot{padding:9px 13px calc(11px + env(safe-area-inset-bottom))}
+    .latex-palette{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));max-height:128px}
+    #latexInput{font-size:16px}
+    .latex-mode .kbdhint{display:none}
+  }
+  @media (max-height:640px){
+    .latex-card{max-height:96vh}
+    .latex-head{padding:11px 16px 9px}
+    .latex-head p{display:none}
+    .latex-body{padding:9px 14px 2px;gap:7px}
+    .latex-palette{max-height:100px;padding:7px}
+    #latexInput{min-height:56px}
+    .latex-preview-box{min-height:34px;font-size:15px}
+    .latex-foot{padding:8px 14px calc(9px + env(safe-area-inset-bottom))}
+  }

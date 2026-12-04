@@ -1,0 +1,10 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    z-index:99;pointer-events:none;
+    font-size:12.5px;font-weight:600;color:#fff;
+    background:#1E6E5B;
+    padding:8px 16px;border-radius:8px;
+    opacity:0;
+  }
+  .toast.show{opacity:1}

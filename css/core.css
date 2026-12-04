@@ -1,0 +1,172 @@
+/* 内核：设计令牌 / 微壳布局 / 通用控件（不属于任何插件） */
+
+
+  /* ── 低开销主题：纯色、无模糊、无动画 ── */
+  :root{
+    --bg:#F2F6F3;
+    --card:#FFFFFF;
+    --ink:#203A32;
+    --ink-2:#4C6A5F;
+    --ink-3:#66796F;
+    --line:#DDE7E1;
+    --line-2:#E7EFEA;
+    --accent:#2E8B74;
+    --accent-deep:#1E6E5B;
+    --accent-soft:#E8F3EE;
+    --radius:16px;
+    --r-ink:#A85B5B; --r-soft:#F6EAEA;
+    --m-ink:#A9631F; --m-soft:#F8EEE3;
+    --e-ink:#3F6FA8; --e-soft:#E9F0F8;
+    --p-ink:#6B5FA8; --p-soft:#EEECF7;
+    --c-ink:#2A7A66; --c-soft:#E7F2EE;
+    --b-ink:#5F7A32; --b-soft:#EFF3E6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    overflow:hidden;
+  }
+  .bg{display:none}
+
+  .stage{
+    position:relative;
+    height:100vh;height:100dvh;
+    display:flex;flex-direction:column;
+    padding:clamp(14px,2.1vh,28px) clamp(16px,2.4vw,42px) clamp(12px,2vh,24px);
+    gap:clamp(10px,1.7vh,20px);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:36px;padding:0 14px;
+    font:inherit;font-size:clamp(12px,1.4vh,13.5px);font-weight:600;
+    color:var(--ink-2);
+    background:#FFFFFF;
+    border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#F7FBF9;color:var(--ink);border-color:#CFDED6}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+  .btn.primary:hover{background:#175848;border-color:#175848;color:#fff}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-3)}
+  .btn.ghost:hover{background:#E9F0EC;color:var(--ink-2)}
+  .btn.ghost.armed{background:#FBECEC;color:#A25454;border-color:#EFD3D3}
+  .btn.lg{height:44px;padding:0 20px;font-size:14px}
+  .btn svg{width:15px;height:15px;flex:0 0 auto}
+
+  /* 主体 */
+  .main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+
+  kbd{
+    font:inherit;font-size:.92em;font-weight:700;font-family:inherit;
+    padding:1px 5px;border-radius:4px;
+    background:#EDF3EF;color:var(--ink-2);
+  }
+
+  .icon-btn{
+    margin-left:auto;width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;
+    border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;
+    color:var(--ink-3);
+  }
+  .icon-btn:hover{background:#EDF3EF;color:var(--ink)}
+  .icon-btn svg{width:16px;height:16px}
+  .mini-note{font-size:11.5px;color:var(--ink-3)}
+  .sw2{
+    position:relative;width:38px;height:21px;flex:0 0 auto;
+    border-radius:11px;border:1px solid #CBD9D2;background:#E8EEEA;
+    cursor:pointer;padding:0;
+  }
+  .sw2::after{
+    content:"";position:absolute;top:2px;left:2px;
+    width:15px;height:15px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.18);
+  }
+  .sw2[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+  .sw2[aria-checked="true"]::after{left:auto;right:2px}
+
+  /* 主题色块 */
+  .swatches{display:flex;gap:7px;flex-wrap:wrap}
+  .swatches .sw3{
+    width:24px;height:24px;border-radius:6px;cursor:pointer;padding:0;
+    border:1px solid rgba(0,0,0,.14);
+  }
+  .swatches .sw3[aria-pressed="true"]{outline:2px solid var(--ink-2);outline-offset:2px}
+
+  /* 分段选择 */
+  .seg{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .seg button{
+    font:inherit;font-size:11.5px;font-weight:600;padding:5px 11px;
+    border:0;background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-deep)}
+
+  /* 响应式 */
+  @media (max-width:760px){
+    .stage{padding:12px 12px 10px;gap:10px}
+    .brand .sub{display:none}
+    .meta{padding:5px 9px}
+    .top-right{gap:6px}
+    .panel{width:100%}
+
+    .card{padding:12px 13px}
+  }
+  @media (max-width:520px){
+    .brand h1{font-size:17px}
+    .btn{padding:0 10px;height:32px}
+    .btn .lbl{display:none}
+    .btn.lg{height:40px;padding:0 16px}
+    .btn.lg .lbl{display:inline}
+    .meta .opt{display:none}
+    .panel-body{padding:12px 12px 6px;gap:10px}
+    .subj{padding:9px 10px 8px;border-radius:10px}
+    .row textarea{font-size:16px}
+  }
+  @media (max-height:620px){
+    .stage{padding:9px 12px 8px;gap:8px}
+    .brand .sub{display:none}
+    .brand .mark{width:24px;height:24px}
+    .brand h1{font-size:15px}
+    .meta{font-size:11px;padding:4px 9px}
+    .btn{height:28px;padding:0 10px;font-size:12px}
+
+    .empty{gap:6px;padding:6px}
+    .empty .art{width:clamp(80px,19vh,116px)}
+    .empty h2{font-size:16px;margin-top:2px}
+    .empty p{font-size:11.5px;line-height:1.55}
+    .empty .hint{font-size:10.5px;padding:5px 10px}
+  }
+  @media (max-height:720px) and (min-width:761px){
+    .panel-head{padding:14px 18px 11px}
+    .panel-body{padding:10px 16px 5px;gap:8px}
+    .subj{padding:8px 10px 7px}
+    .row textarea{font-size:13px;padding:5px 8px;min-height:30px}
+    .panel-foot{padding:9px 16px calc(10px + env(safe-area-inset-bottom))}
+    .mini-note{display:none}
+  }
+
+/* 内核：启动兜底提示与图标通用尺寸 */
+[data-slot="overlays"],[data-slot="status"]{display:contents}
+.ic{display:inline-flex;flex:0 0 auto}
+.ic svg{width:15px;height:15px;display:block}
+[hidden]{display:none !important}
+.boot-error{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);padding:24px;
+}
+.boot-error .be-card{
+  max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:22px 24px;box-shadow:0 2px 12px rgba(24,54,44,.08);
+}
+.boot-error h2{font-size:16px;color:var(--ink);margin-bottom:10px}
+.boot-error pre{
+  font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-all;color:#A25454;margin-bottom:12px;
+}
+.boot-error p{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.boot-error code{font-family:Consolas,monospace;background:#EEF3F0;padding:.06em .35em;border-radius:4px}

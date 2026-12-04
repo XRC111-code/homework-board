@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+tools/node_modules/
+
+# 打包产物
+dist/
+
+# 本机数据（桌面版写入程序目录的 data.json）
+data.json
+
+# 调试脚本与截图产物
+tools/dbg*.mjs
+tools/*.png
+/shot_interact.png
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

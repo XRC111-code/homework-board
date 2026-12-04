@@ -1,0 +1,86 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* Markdown 排版 */
+  .md{font-size:1em;line-height:1.66;color:var(--ink);word-break:break-word}
+  .md > *:first-child{margin-top:0}
+  .md > *:last-child{margin-bottom:0}
+  .md p{margin:0 0 .5em}
+  .md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:.45em 0 .3em;line-height:1.35;font-weight:700;color:var(--ink)}
+  .md h1{font-size:1.3em}
+  .md h2{font-size:1.16em}
+  .md h3{font-size:1.06em}
+  .md h4{font-size:1em;color:var(--ink-2)}
+  .md h5{font-size:.95em;color:var(--ink-2)}
+  .md h6{font-size:.9em;color:var(--ink-3);letter-spacing:.02em}
+  .md .footnotes{margin-top:.6em;font-size:.86em;color:var(--ink-2)}
+  .md .footnotes hr{margin:.4em 0 .5em}
+  .md .footnotes ol{margin:0;padding-left:1.2em}
+  .md .footnotes li{margin:.15em 0}
+  .md .fn-num{color:var(--c);font-weight:700;margin-right:.15em}
+  .md .fn-back{text-decoration:none;margin-left:.2em;opacity:.6}
+  .md .fn-ref{font-size:.72em;line-height:0}
+  .md .fn-ref a{text-decoration:none;font-weight:700;color:var(--accent-deep)}
+  .md kbd{
+    font-family:Consolas,"Cascadia Mono",monospace;font-size:.84em;
+    padding:.06em .38em;border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:4px;background:#fff;color:var(--ink-2);
+  }
+  .md details{margin:.3em 0 .5em}
+  .md summary{cursor:pointer;color:var(--accent-deep);font-weight:600}
+  .md ul,.md ol{margin:.15em 0 .5em;padding-left:1.45em;box-sizing:border-box}
+  .md li{margin:.1em 0;padding-left:.1em;overflow-wrap:anywhere}
+  .md li > p{margin:0 0 .25em}
+  .md li > p:last-child{margin-bottom:0}
+  .md li::marker{color:var(--c);font-weight:700}
+  .md code{
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:.9em;background:#EEF3F0;padding:.08em .34em;border-radius:4px;
+  }
+  .md pre{
+    margin:.35em 0 .55em;padding:.5em .65em;border-radius:6px;
+    background:#EEF3F0;overflow:auto;
+  }
+  .md pre code{background:none;padding:0;font-size:.86em;line-height:1.55}
+  .md blockquote{
+    margin:.35em 0 .5em;padding:.05em 0 .05em .7em;
+    border-left:3px solid var(--c);color:var(--ink-2);
+  }
+  .md a{color:var(--accent-deep);text-decoration:underline}
+  .md hr{border:0;border-top:1px solid var(--line);margin:.6em 0}
+  .md strong{font-weight:700;color:var(--ink)}
+  .md mark{background:#FFF3B0;color:inherit;padding:0 .12em;border-radius:2px}
+  .md u{text-decoration:underline;text-underline-offset:2px}
+  .md sup,.md sub{font-size:.75em;line-height:0}
+  .md small{font-size:.86em;color:var(--ink-2)}
+  .md span[style]{border-radius:2px}
+  .md .md-img{display:inline-block;max-width:100%;vertical-align:middle;margin:.15em 0}
+  .md img{
+    display:block;height:auto;
+    /* em 让上限随字号缩放，--imgk 再给装不下的卡片留一档收缩空间 */
+    max-width:min(100%, calc(22em * var(--imgk, 1)));
+    max-height:calc(10em * var(--imgk, 1));
+    border-radius:6px;object-fit:contain;
+    background:#F3F7F5;border:1px solid var(--line-2);
+  }
+  .md p > .md-img:only-child{display:block}
+  /* 编辑器预览区更宽裕，图片可以更大一些 */
+  .md-preview.md img{max-height:22em}
+  .md .md-img-bad{
+    display:inline-flex;align-items:center;gap:.25em;
+    padding:.1em .45em;border:1px dashed #CBD9D2;border-radius:4px;
+    font-size:.86em;color:var(--ink-3);background:#F7FBF9;
+  }
+  .md a .md-img{display:inline-block;margin:0}
+  .md .md-img img{cursor:zoom-in}
+  .md em{font-style:italic}
+  .md del{opacity:.55}
+  .md table{border-collapse:collapse;margin:.4em 0 .6em;max-width:100%;font-size:.95em}
+  .md th,.md td{border:1px solid var(--line);padding:.24em .5em;text-align:left;vertical-align:top}
+  .md th{background:#F3F7F5;font-weight:700}
+  .md input[type="checkbox"]{display:none}
+  .md .task{list-style:none;display:flex;gap:.45em;align-items:flex-start;margin-left:-1.3em;padding-left:0}
+  .md .cb{
+    width:.95em;height:.95em;border:1.5px solid var(--c);border-radius:3px;
+    flex:0 0 auto;margin-top:.3em;display:grid;place-items:center;
+  }
+  .md .cb.on{background:var(--c);border-color:var(--c)}
+  .md .cb svg{width:74%;height:74%;color:#fff}

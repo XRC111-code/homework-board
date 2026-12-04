@@ -1,0 +1,22 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* 顶栏 */
+  .topbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{width:clamp(28px,3.2vh,34px);height:clamp(28px,3.2vh,34px);flex:0 0 auto;color:var(--accent)}
+  .brand h1{font-size:clamp(17px,2.3vh,24px);font-weight:700;letter-spacing:.02em;line-height:1.2;white-space:nowrap}
+  .brand .sub{font-size:11px;color:var(--ink-3);letter-spacing:.14em;margin-top:3px}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  .meta{
+    display:flex;align-items:center;gap:7px;
+    font-size:clamp(11px,1.35vh,13px);color:var(--ink-2);
+    padding:6px 12px;border-radius:8px;
+    background:#FFFFFF;border:1px solid var(--line-2);
+    white-space:nowrap;
+  }
+  .meta .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .meta .sepdot{color:#B9C7C0}
+  .meta b{font-weight:700;color:var(--accent-deep)}
+
+/* 中心贡献区只是逻辑容器：不占布局，clock-center 等按自身规则参与 topbar */
+.slot-center{display:contents}

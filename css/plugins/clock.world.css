@@ -1,0 +1,39 @@
+/* 插件样式：由单文件版切分，按插件归属维护 */
+  /* ===== 世界时钟 ===== */
+  .world-add{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  }
+  .world-add select{
+    font:inherit;font-size:clamp(11px,1.5vh,13px);
+    padding:clamp(5px,0.9vh,8px) 10px;
+    background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+  }
+  .world-list{
+    width:min(680px,94vw);max-height:clamp(140px,34vh,380px);overflow:auto;
+    list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+    scrollbar-width:thin;
+  }
+  .world-list:empty{display:none}
+  .world-item{
+    display:flex;align-items:center;gap:12px;
+    padding:9px 14px;background:var(--card);
+    border:1px solid var(--line-2);border-radius:9px;
+  }
+  .world-item .city{flex:1 1 auto;min-width:0}
+  .world-item .city b{font-size:clamp(12px,1.6vh,15px);color:var(--ink);font-weight:600}
+  .world-item .city span{display:block;font-size:clamp(9px,1.2vh,11px);color:var(--ink-3);margin-top:2px}
+  .world-item .t{
+    font-size:clamp(15px,2.2vh,20px);font-weight:700;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+  }
+  .world-item .day{
+    font-size:clamp(9px,1.2vh,11px);font-weight:700;
+    padding:1px 6px;border-radius:4px;
+    background:var(--accent-soft);color:var(--accent-deep);
+  }
+  .world-item .del{
+    width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;
+    border:0;border-radius:6px;background:transparent;color:var(--ink-3);cursor:pointer;
+  }
+  .world-item .del:hover{background:#FBECEC;color:#A25454}

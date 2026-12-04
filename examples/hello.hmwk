@@ -1,0 +1,66 @@
+/* 示例插件：hello.hmwk —— 演示 .hmwk 的最小可用写法。
+ *
+ * 导入方式（任选其一）：
+ *   1. 插件管理卡片右上角「导入 .hmwk」，选这个文件；
+ *   2. 控制台：
+ *      const src = await (await fetch("/examples/hello.hmwk")).text();
+ *      await __HB__.services.get("kernel.plugins").import(src, "hello.hmwk");
+ *
+ * .hmwk 就是一个普通的 ES 模块：default 导出插件对象，字段与 config/plugins.json 的行同构。
+ * 因为它以 Blob URL 装载，没有基准路径，所以不要写相对 import —— 一切通过 api.* 拿。 */
+
+const RUNS = "runs"; // 私有存储键，实际落在 hwboard.plugin.hello.runs
+
+export default {
+  id: "hello",
+  name: "问候示例",
+  version: "1.0.0",
+  description: "演示 .hmwk：设置项、命令与快捷键、顶栏信息片、私有存储、内联样式。",
+  order: 900,
+  styles: `
+    .hello-chip{cursor:pointer;font-size:12px;color:var(--ink-3);padding:2px 7px;border-radius:6px}
+    .hello-chip:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  `,
+
+  setup(api) {
+    const { h } = api.dom;
+    let paint = () => {};
+
+    // 1) 声明一个设置项（界面由 ui.settings 通用渲染，值由 store.settings 持久化）
+    api.settings.declare([{
+      key: "hello.name", group: "general", label: "问候对象",
+      control: "segment", default: "同学",
+      options: [["同学", "同学"], ["老师", "老师"], ["自己", "自己"]]
+    }]);
+
+    // 2) 贡献一个顶栏信息片（贡献函数只会被实例化一次，之后自己改文本即可）
+    api.hooks.contribute(api.HOOKS.TOPBAR_META, () => {
+      const chip = h("span", { class: "hello-chip", title: "点击打招呼（G）" });
+      paint = () => {
+        chip.textContent = "你好，" + (api.prefs.get("hello.name") || "同学") +
+          "（" + (api.kv.get(RUNS) || 0) + "）";
+      };
+      chip.addEventListener("click", () => api.commands.run("hello.greet"));
+      api.prefs.onChange(ev => { if (ev.key === "hello.name") paint(); });
+      paint();
+      return chip;
+    }, { order: 900 });
+
+    // 3) 注册命令 + 快捷键（按键时现查命令表，热导入后立即可用）
+    api.commands.register({
+      id: "hello.greet",
+      title: "打招呼",
+      run: () => {
+        api.kv.set(RUNS, (api.kv.get(RUNS) || 0) + 1);
+        paint();
+        api.ui.toast("你好，" + (api.prefs.get("hello.name") || "同学") + "！");
+      },
+      keybind: { combo: "g", label: "G" }
+    });
+  },
+
+  dispose() {
+    // 内核会自动收回 setup 里注册的服务 / 钩子 / 命令 / 槽位 / 样式 / 监听。
+    // 这里只写“机制之外”的清理，比如自己 append 到 document.body 的节点。
+  }
+};

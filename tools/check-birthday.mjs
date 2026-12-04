@@ -1,0 +1,18 @@
+import puppeteer from "puppeteer";
+import { spawn } from "node:child_process";
+import path from "node:path";
+const APP = path.resolve(import.meta.dirname, "..");
+const PORT = 8132;
+const server = spawn("python3", ["-m", "http.server", String(PORT), "--directory", APP], { stdio: "ignore" });
+await new Promise(r => setTimeout(r, 700));
+const b = await puppeteer.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const p = await b.newPage();
+await p.setViewport({ width: 1000, height: 720, deviceScaleFactor: 2 });
+await p.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle2" });
+await new Promise(r => setTimeout(r, 900));
+await p.keyboard.press("KeyB");
+await new Promise(r => setTimeout(r, 700));
+await p.screenshot({ path: "tools/shot_birthday.png" });
+await b.close();
+server.kill();
+console.log("DONE");

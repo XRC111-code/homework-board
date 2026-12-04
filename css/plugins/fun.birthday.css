@@ -1,0 +1,116 @@
+/* 插件样式：生日祝福浮层 + 彩纸 */
+
+/* ───────── 浮层壳 ───────── */
+.bd-modal{
+  position:fixed;inset:0;z-index:88;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  background:rgba(20,42,35,.40);
+  opacity:0;pointer-events:none;
+}
+.bd-modal.show{opacity:1;pointer-events:auto}
+
+.bd-card{
+  position:relative;width:min(440px,100%);
+  background:linear-gradient(180deg,#FFFDFB,#FBF7F1);
+  border:1px solid #F0DFCE;border-radius:18px;
+  box-shadow:0 18px 56px rgba(52,30,14,.26);
+  padding:16px 20px 18px;
+  overflow:hidden;
+}
+
+.bd-card-top{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:10px;
+}
+.bd-badge{
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;
+  color:#B0763B;background:#FBEEDC;
+  border:1px solid #F2DCC0;border-radius:999px;
+  padding:4px 10px;
+}
+.bd-card-top .grow{flex:1}
+
+/* ───────── 主体：祝福面板 ───────── */
+.bd-view{display:flex;flex-direction:column;gap:8px}
+.bd-view[hidden],.bd-edit[hidden]{display:none}
+
+.bd-card-head{
+  display:flex;align-items:center;gap:12px;
+}
+.bd-mark{
+  width:46px;height:46px;flex:0 0 auto;
+  display:grid;place-items:center;
+  border-radius:14px;background:#FBEEDC;color:#C07C3C;
+}
+.bd-mark .bd-icon{width:26px;height:26px}
+.bd-title{
+  font-size:18px;font-weight:700;color:#5B3A20;
+  line-height:1.25;
+}
+.bd-name{
+  font-size:12.5px;font-weight:600;color:#9A7A57;
+  margin-top:2px;
+}
+
+.bd-wish{
+  font-size:14px;line-height:1.75;color:#6B5237;
+  padding:12px 14px;margin-top:2px;
+  background:#FFF6E9;border:1px solid #F3E3CC;border-radius:10px;
+}
+.bd-stat{
+  font-size:13px;font-weight:700;color:#5B3A20;
+  margin-top:6px;
+}
+.bd-sub{
+  font-size:11.5px;color:#9A7A57;
+}
+
+.bd-actions{
+  display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;
+}
+.bd-actions .grow{flex:1}
+
+/* ───────── 编辑面板 ───────── */
+.bd-edit{
+  display:flex;flex-direction:column;gap:8px;
+}
+.bd-field{display:flex;flex-direction:column;gap:4px}
+.bd-label{
+  font-size:11.5px;font-weight:600;color:#8A6B49;
+}
+.bd-input{
+  font:inherit;font-size:13px;color:#4A3A2A;
+  background:#FFFCF7;border:1px solid #EAD8C2;border-radius:8px;
+  padding:7px 10px;width:100%;
+}
+.bd-input:focus{outline:none;border-color:#D2A45F;background:#fff}
+.bd-wish-input{resize:vertical;min-height:56px;line-height:1.6}
+
+/* ───────── 彩纸 ───────── */
+.bd-confetti{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.bd-piece{
+  position:absolute;top:-6%;
+  width:7px;height:11px;border-radius:2px;
+  opacity:0;
+  transform:translateY(0) rotate(0deg);
+  animation:bd-fall linear forwards;
+}
+@keyframes bd-fall{
+  0%{opacity:0;transform:translateY(0) rotate(0deg)}
+  6%{opacity:.95}
+  100%{
+    opacity:.9;
+    transform:translate(var(--bd-drift,0px), 340px) rotate(var(--bd-spin,360deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bd-piece{display:none}
+}
+@media (max-width:520px){
+  .bd-card{padding:14px 15px 15px}
+  .bd-wish{font-size:13px;padding:10px 12px}
+}

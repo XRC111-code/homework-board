@@ -1,0 +1,57 @@
+{
+  "name": "homework-board",
+  "productName": "作业看板",
+  "version": "2.2.0",
+  "description": "微内核插件化的作业看板 —— Electron 便携版（可最小化到托盘）",
+  "main": "electron/main.js",
+  "author": "homework-board",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node tools/make-icon.mjs",
+    "dist": "node tools/build.mjs",
+    "dist:dir": "node tools/build.mjs --dir",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.hwboard.app",
+    "productName": "作业看板",
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "config/**/*",
+      "assets/**/*",
+      "examples/**/*",
+      "electron/**/*",
+      "build/icon.ico",
+      "build/tray.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "portable": {
+      "unicode": true,
+      "requestExecutionLevel": "user"
+    }
+  }
+}

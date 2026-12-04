@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>今日作业 · 插件版</title>
+<!-- 微内核样式：只有设计令牌、壳布局与通用控件。功能样式全部来自插件（见 config/plugins.json）。 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22 fill=%22none%22%3E%3Crect x=%224.2%22 y=%223.4%22 width=%2224.6%22 height=%2231.2%22 rx=%224.4%22 stroke=%22%232A7A5F%22 stroke-width=%222%22/%3E%3Cpath d=%22M10.4 12.2h12.2M10.4 18h12.2M10.4 23.8h7.2%22 stroke=%22%232A7A5F%22 stroke-width=%222%22 stroke-linecap=%22round%22 opacity=%22.5%22/%3E%3Ccircle cx=%2229.6%22 cy=%2227.4%22 r=%226.6%22 fill=%22%23F1F7F3%22 stroke=%22%232A7A5F%22 stroke-width=%222%22/%3E%3Cpath d=%22M26.9 27.5l2 2 3.6-3.9%22 stroke=%22%232A7A5F%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/core.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- 壳：仅提供插槽容器，内容全部由插件贡献 -->
+  <div class="stage">
+    <header class="topbar" data-slot="topbar"></header>
+    <main class="main" data-slot="main"></main>
+  </div>
+
+  <!-- 浮层与提示的挂载根（面板 / 设置 / 编辑器 / 全屏时钟等插件往这里贡献） -->
+  <div data-slot="overlays"></div>
+  <div data-slot="status"></div>
+
+  <!-- 启动失败兜底提示（不属于任何插件，内核级） -->
+  <div class="boot-error" id="boot-error" hidden>
+    <div class="be-card">
+      <h2 class="be-title">启动失败</h2>
+      <pre class="be-detail"></pre>
+      <p>提示：ES 模块需要通过本地服务器打开（目录内运行 <code>python3 -m http.server</code> 后访问 http://localhost:8000）。</p>
+    </div>
+  </div>
+</body>
+</html>
