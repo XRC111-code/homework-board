@@ -1,0 +1,666 @@
+/* 灵动课程表 · 仿 ClassIsland 的 .hmwk 热导入插件。
+ * 顶栏（或右侧栏）常驻一条"灵动岛"：日期 + 今日课程序列 + 当前课程进度；
+ * 点开是完整面板：今日时间表 / 本周课表 / 课表编辑。数据存在插件私有 kv 里。
+ *
+ * 导入：插件管理卡片（P）→「导入 .hmwk」→ 选 examples/classisland.timetable.hmwk
+ * 控制台：await __HB__.services.get("kernel.plugins").import(
+ *   await (await fetch("/examples/classisland.timetable.hmwk")).text(), "classisland.timetable.hmwk"); */
+
+const PLAN_KEY = "plan";
+const OID = "classisland.timetable";
+const WEEK = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const MY_SETTINGS = new Set(["ciPos", "ciDate", "ciBar", "ciPast"]);
+
+const DEFAULT_PLAN = {
+  times: [
+    { s: "08:00", e: "08:45", k: "class", n: "" },
+    { s: "08:55", e: "09:40", k: "class", n: "" },
+    { s: "09:40", e: "10:00", k: "break", n: "课间操" },
+    { s: "10:00", e: "10:45", k: "class", n: "" },
+    { s: "10:55", e: "11:40", k: "class", n: "" },
+    { s: "11:40", e: "14:00", k: "break", n: "午休" },
+    { s: "14:00", e: "14:45", k: "class", n: "" },
+    { s: "14:55", e: "15:40", k: "class", n: "" },
+    { s: "16:00", e: "16:45", k: "class", n: "" }
+  ],
+  grid: {
+    1: ["语文", "数学", "英语", "物理", "化学", "语文", "数学"],
+    2: ["数学", "语文", "物理", "英语", "生物", "数学", "英语"],
+    3: ["英语", "物理", "语文", "数学", "化学", "英语", "生物"],
+    4: ["语文", "英语", "数学", "化学", "物理", "语文", "数学"],
+    5: ["数学", "生物", "英语", "语文", "物理", "化学", "语文"],
+    6: [], 7: []
+  }
+};
+
+const mins = t => { const m = TIME_RE.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : -1; };
+const weekOf = d => (d.getDay() === 0 ? 7 : d.getDay());
+const nowMin = d => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+const clean = (s, max) => String(s == null ? "" : s).trim().slice(0, max);
+
+/** 规整课表：丢弃时间不完整的行、按开始时间排序、把网格对齐到课程节数 */
+function normPlan(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const hasTimes = Array.isArray(src.times);
+  const times = (hasTimes ? src.times : DEFAULT_PLAN.times)
+    .map(t => ({ s: clean(t && t.s, 5), e: clean(t && t.e, 5), k: t && t.k === "break" ? "break" : "class", n: clean(t && t.n, 12) }))
+    .filter(t => TIME_RE.test(t.s) && TIME_RE.test(t.e) && mins(t.e) > mins(t.s))
+    .sort((a, b) => mins(a.s) - mins(b.s));
+  const slots = times.filter(t => t.k === "class").length;
+  const gridSrc = src.grid && typeof src.grid === "object" ? src.grid : (hasTimes ? {} : DEFAULT_PLAN.grid);
+  const grid = {};
+  for (let d = 1; d <= 7; d++) {
+    const row = Array.isArray(gridSrc[d]) ? gridSrc[d] : [];
+    grid[d] = Array.from({ length: slots }, (_, i) => clean(row[i], 8));
+  }
+  return { times, grid };
+}
+
+/** 某一天的展开序列：课程项带上学科名，课间项只带名称 */
+function dayOf(plan, wd) {
+  const row = plan.grid[wd] || [];
+  let ci = 0;
+  return plan.times.map(t => {
+    const it = { s: t.s, e: t.e, k: t.k, n: t.n, sm: mins(t.s), em: mins(t.e) };
+    if (t.k === "class") { it.name = row[ci] || ""; it.slot = ci++; }
+    return it;
+  });
+}
+
+function locate(day, now) {
+  let cur = -1, next = -1;
+  day.forEach((it, i) => {
+    if (it.sm <= now && now < it.em) cur = i;
+    else if (it.sm > now && next < 0) next = i;
+  });
+  return { cur, next };
+}
+
+function progressOf(day, st, now) {
+  if (st.cur < 0) return 0;
+  const it = day[st.cur];
+  return Math.max(0, Math.min(100, (now - it.sm) / (it.em - it.sm) * 100));
+}
+
+export default {
+  id: OID,
+  name: "灵动课程表",
+  version: "1.0.0",
+  description: "仿 ClassIsland 灵动岛的课程表：顶栏胶囊显示今日课程与当前进度，可展开时间表、本周课表并直接编辑。",
+  order: 520,
+  optional: ["core.subjects", "store.settings", "ui.overlay", "ui.topbar"],
+
+  styles: `
+    .ci-island{
+      display:flex;align-items:center;gap:8px;
+      flex:0 1 auto;min-width:0;
+      max-width:min(100%,560px);height:36px;padding:0 12px;
+      border-radius:999px;border:1px solid rgba(255,255,255,.08);
+      background:#141C1F;color:#F2F6F4;
+      cursor:pointer;user-select:none;
+    }
+    .ci-island:hover{background:#1C272B}
+    .ci-island:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .ci-date{display:flex;align-items:baseline;gap:5px;flex:0 0 auto;white-space:nowrap}
+    .ci-island.tight .ci-date{display:none}
+    .ci-date b{font-size:13.5px;font-weight:700}
+    .ci-date span{font-size:11.5px;opacity:.72;font-variant-numeric:tabular-nums}
+    .ci-row{position:relative;display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none}
+    .ci-row::-webkit-scrollbar{display:none}
+    .ci-chip{
+      position:relative;flex:0 0 auto;display:flex;align-items:center;gap:5px;
+      height:24px;padding:0 6px;border-radius:7px;
+      font-size:13px;font-weight:700;line-height:1;white-space:nowrap;
+    }
+    .ci-chip.past{opacity:.45}
+    .ci-chip.void b{opacity:.55}
+    .ci-chip.now{height:26px;padding:0 9px;background:#F3F6F5;color:#141C1F;overflow:hidden}
+    .ci-chip.now .ci-when{font-size:11.5px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums}
+    .ci-sep{flex:0 0 auto;width:1px;height:14px;margin:0 2px;background:rgba(255,255,255,.3)}
+    .ci-bar{
+      position:absolute;left:0;right:0;bottom:0;height:3px;
+      background:rgba(46,139,116,.22);
+      background:color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .ci-bar i{display:block;height:100%;width:0;background:var(--accent)}
+    .ci-none{font-size:12.5px;opacity:.75}
+
+    .ci-rail{
+      position:fixed;top:var(--ci-rail-top,0px);right:0;bottom:0;z-index:5;width:236px;
+      display:flex;flex-direction:column;gap:10px;padding:14px 12px;
+      background:var(--card);border-left:1px solid var(--line);
+    }
+    body.ci-rail-on .main{padding-right:252px}
+    .ci-rail-head{display:flex;align-items:center;gap:8px}
+    .ci-rail-head b{font-size:14px}
+    .ci-rail-head span{font-size:11.5px;color:var(--ink-3)}
+    .ci-rail-head .ci-mini{height:26px;padding:0 9px;font-size:11.5px}
+    .ci-rail-list{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+    .ci-item{
+      position:relative;display:flex;flex-direction:column;gap:2px;
+      padding:8px 10px 9px;border:1px solid var(--line-2);border-radius:10px;
+      background:var(--card);overflow:hidden;
+    }
+    .ci-item .t{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+    .ci-item .n{font-size:13.5px;font-weight:700;color:var(--ink)}
+    .ci-item.past{opacity:.5}
+    .ci-item.now{border-color:var(--accent);background:var(--accent-soft)}
+    .ci-item.brk{padding:5px 10px;background:transparent;border-style:dashed}
+    .ci-item.brk .n{font-size:12px;font-weight:600;color:var(--ink-3)}
+
+    .ci-modal{
+      position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;
+      padding:16px;background:rgba(20,42,35,.42);
+      opacity:0;pointer-events:none;transition:opacity .16s;
+    }
+    .ci-modal.show{opacity:1;pointer-events:auto}
+    .ci-card{
+      width:min(760px,100%);max-height:min(88vh,800px);display:flex;flex-direction:column;
+      background:#FBFDFC;border:1px solid var(--line);border-radius:12px;
+      box-shadow:0 14px 40px rgba(16,44,34,.26);overflow:hidden;
+    }
+    .ci-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2);background:#fff}
+    .ci-head .ttl{font-size:14.5px;font-weight:700;color:var(--ink)}
+    .ci-head .hint{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+    .ci-head .grow,.ci-foot .grow{flex:1}
+    .ci-tabs{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+    .ci-tabs button{font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border:0;background:#fff;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+    .ci-tabs button + button{border-left:1px solid var(--line)}
+    .ci-tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent-deep)}
+    .ci-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px 14px;scrollbar-width:thin}
+    .ci-foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line-2);background:#fff}
+    .ci-foot .btn{height:32px;font-size:12.5px}
+    .ci-note{font-size:11.5px;color:var(--ink-3)}
+
+    .ci-tl{display:flex;flex-direction:column;gap:6px}
+    .ci-tl-row{
+      position:relative;display:flex;align-items:center;gap:10px;
+      padding:9px 12px 10px;border:1px solid var(--line-2);border-radius:10px;
+      background:var(--card);overflow:hidden;
+    }
+    .ci-tl-row .time{flex:0 0 auto;min-width:96px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+    .ci-tl-row .name{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink)}
+    .ci-tl-row .tag{flex:0 0 auto;font-size:11px;color:var(--ink-3)}
+    .ci-tl-row.past{opacity:.55}
+    .ci-tl-row.now{border-color:var(--accent);background:var(--accent-soft)}
+    .ci-tl-row.now .tag{color:var(--accent-deep);font-weight:700}
+    .ci-tl-row.brk{padding:5px 12px;background:transparent;border-style:dashed}
+    .ci-tl-row.brk .name{font-size:12px;font-weight:600;color:var(--ink-3)}
+
+    .ci-grid,.ci-eg{display:grid;gap:6px;min-width:560px}
+    .ci-grid .hd,.ci-eg .hd{font-size:12px;font-weight:700;color:var(--ink-2);text-align:center;padding:2px 0}
+    .ci-grid .hd.today{color:var(--accent-deep)}
+    .ci-grid .tm,.ci-eg .tm{display:flex;align-items:center;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+    .ci-cell{
+      position:relative;min-height:34px;display:flex;align-items:center;justify-content:center;
+      padding:4px 6px;border:1px solid var(--line-2);border-radius:8px;
+      font-size:12.5px;font-weight:600;text-align:center;overflow:hidden;
+    }
+    .ci-cell.today{box-shadow:inset 0 0 0 1px var(--line)}
+    .ci-cell.now{border-color:var(--accent)}
+
+    .ci-edit .sec + .sec{margin-top:18px}
+    .ci-edit h4{font-size:12px;font-weight:700;color:var(--accent-deep);letter-spacing:.08em;margin-bottom:9px}
+    .ci-trow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+    .ci-trow .idx{width:20px;font-size:11.5px;color:var(--ink-3);text-align:right}
+    .ci-trow input,.ci-trow select,.ci-eg input{
+      height:30px;padding:0 8px;font:inherit;font-size:12.5px;
+      color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;
+    }
+    .ci-trow input[type=time]{width:112px}
+    .ci-trow select{width:76px}
+    .ci-trow input[type=text]{flex:1 1 auto;min-width:0}
+    .ci-trow .ci-gap{flex:1 1 auto}
+    .ci-trow .icon-btn{width:30px;height:30px;margin-left:0}
+    .ci-edit .ci-add{display:flex;gap:8px;margin-top:8px}
+    .ci-edit .ci-add .btn{height:30px;padding:0 12px;font-size:12px}
+    .ci-eg input{width:100%;text-align:center}
+
+    html[data-theme="dark"] .ci-island{background:#24332C;border-color:rgba(255,255,255,.1)}
+    html[data-theme="dark"] .ci-card{background:#1B2721;border-color:var(--line)}
+    html[data-theme="dark"] .ci-head,
+    html[data-theme="dark"] .ci-foot{background:#1F2C26;border-color:var(--line-2)}
+    html[data-theme="dark"] .ci-tabs button{background:#22302A;border-color:var(--line);color:var(--ink-2)}
+    html[data-theme="dark"] .ci-tl-row,
+    html[data-theme="dark"] .ci-cell,
+    html[data-theme="dark"] .ci-item{background:#1F2C26;border-color:var(--line)}
+    html[data-theme="dark"] .ci-trow input,
+    html[data-theme="dark"] .ci-trow select,
+    html[data-theme="dark"] .ci-eg input{background:#16211D;color:var(--ink);border-color:var(--line)}
+  `,
+
+  setup(api) {
+    const { h, pad2 } = api.dom;
+    const pref = (k, d) => { const v = api.prefs.get(k); return v == null ? d : v; };
+    const icon = (name, attrs) => api.icons.iconMarkup(name, attrs || {});
+
+    api.icons.registerIcon("ci-timetable", {
+      viewBox: "0 0 20 20",
+      markup: '<rect x="2.6" y="3.8" width="14.8" height="12.6" rx="2.2" stroke="currentColor" stroke-width="1.6"/>' +
+        '<path d="M2.6 8h14.8M7.6 8v8.4M12.4 8v8.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+    });
+
+    api.settings.declareGroup("timetable", { title: "课程表", order: 25 });
+    api.settings.declare([
+      { key: "ciPos", group: "timetable", label: "显示位置", control: "segment", default: "top",
+        options: [["top", "顶栏"], ["side", "侧栏"]],
+        validate: v => (v === "side" ? "side" : "top") },
+      { key: "ciDate", group: "timetable", label: "显示日期", control: "switch", default: true,
+        validate: v => typeof v === "boolean" ? v : true },
+      { key: "ciBar", group: "timetable", label: "显示当前课程进度条", control: "switch", default: true,
+        validate: v => typeof v === "boolean" ? v : true },
+      { key: "ciPast", group: "timetable", label: "显示已结束的课程", control: "switch", default: true,
+        validate: v => typeof v === "boolean" ? v : true }
+    ]);
+
+    let plan = normPlan(api.kv.get(PLAN_KEY));
+    let rev = 0;                 // 课表版本号：变化时强制各视图重绘
+    let mode = "top";
+    let tab = "today";
+    let draft = null;            // 编辑页的草稿，保存后才写回
+    let timer = null;
+    let islandSig = "", railSig = "", paneSig = "";
+    let islandBar = null, railBar = null, paneBar = null;
+    let disposed = false;
+
+    function statusText(day, st, now) {
+      if (st.cur >= 0) {
+        const it = day[st.cur];
+        const left = Math.max(0, Math.ceil(it.em - now));
+        return it.k === "break" ? (it.n || "课间") + " · " + left + " 分钟后上课" : "还有 " + left + " 分钟下课";
+      }
+      if (st.next >= 0) {
+        const it = day[st.next];
+        const wait = Math.max(0, Math.ceil(it.sm - now));
+        const nm = it.k === "break" ? (it.n || "课间") : (it.name || "空堂");
+        return wait + " 分钟后 · " + nm;
+      }
+      return day.some(it => it.k === "class") ? "今日课程已结束" : "今日无课";
+    }
+
+    function subjectColor(name) {
+      const list = api.services.tryGet("subjects.list") || [];
+      const hit = list.find(s => s.name === name);
+      return hit ? { ink: hit.ink, soft: hit.soft } : null;
+    }
+
+    /* ---------- 顶栏灵动岛 ---------- */
+    const dateEl = h("div", { class: "ci-date" });
+    const rowEl = h("div", { class: "ci-row" });
+    const island = h("div", { class: "ci-island", role: "button", tabindex: "0", title: "课程表（T）" },
+      [dateEl, rowEl]);
+    island.addEventListener("click", () => openPanel());
+    island.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPanel(); }
+    });
+    api.slots.mount("topbar.center", () => { requestAnimationFrame(fitIsland); return island; }, { order: 20 });
+
+    function centerNow() {
+      const nowChip = rowEl.querySelector(".ci-chip.now");
+      if (!nowChip) return;
+      rowEl.scrollLeft = Math.max(0,
+        nowChip.offsetLeft - (rowEl.clientWidth - nowChip.offsetWidth) / 2);
+    }
+
+    /* 顶栏时钟是绝对居中的，灵动岛只能占它左侧的空档：按可用宽度收窄，过窄时收起日期 */
+    function fitIsland() {
+      if (disposed || island.hidden) return;
+      const bar = document.querySelector(".topbar");
+      if (!bar) return;
+      if (!bar.contains(island)) { requestAnimationFrame(fitIsland); return; }
+      const barBox = bar.getBoundingClientRect();
+      const box = island.getBoundingClientRect();
+      let avail = barBox.right - box.left;
+      const clock = document.querySelector(".clock-center");
+      if (clock && getComputedStyle(clock).position === "absolute") {
+        avail = Math.min(avail, clock.getBoundingClientRect().left - 16 - box.left);
+      }
+      island.style.maxWidth = Math.min(560, Math.max(220, Math.round(avail))) + "px";
+      island.classList.toggle("tight", avail < 430);
+      centerNow();
+    }
+    /* 侧栏从顶栏下沿开始：不挤顶栏，顶栏右侧按钮照常可点 */
+    function fitRail() {
+      if (disposed || mode !== "side") return;
+      const bar = document.querySelector(".topbar");
+      const top = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+      document.documentElement.style.setProperty("--ci-rail-top", top + "px");
+    }
+
+    function relayout() { fitIsland(); fitRail(); }
+    window.addEventListener("resize", relayout);
+
+    function chip(it, state) {
+      const label = it.name || "空堂";
+      const el = h("div", {
+        class: "ci-chip " + state + (it.name ? "" : " void"),
+        title: label + " " + it.s + "-" + it.e
+      });
+      if (state === "now") {
+        el.append(h("b", {}, label), h("span", { class: "ci-when" }, it.s + "-" + it.e));
+        if (pref("ciBar", true)) { islandBar = h("i", {}); el.appendChild(h("span", { class: "ci-bar" }, islandBar)); }
+      } else {
+        el.append(h("b", {}, label.slice(0, 1)));
+      }
+      return el;
+    }
+
+    function paintIsland(now) {
+      const wd = weekOf(now);
+      const day = dayOf(plan, wd);
+      const st = locate(day, nowMin(now));
+      const sig = [rev, wd, st.cur, st.next, now.getDate(),
+        pref("ciDate", true), pref("ciBar", true), pref("ciPast", true)].join("|");
+      if (sig !== islandSig) {
+        islandSig = sig;
+        islandBar = null;
+        dateEl.hidden = !pref("ciDate", true);
+        dateEl.textContent = "";
+        dateEl.append(h("b", {}, WEEK[wd - 1]), h("span", {}, pad2(now.getMonth() + 1) + "/" + pad2(now.getDate())));
+        rowEl.textContent = "";
+        const showPast = pref("ciPast", true);
+        let sep = false;
+        day.forEach((it, i) => {
+          if (it.k === "break") { sep = true; return; }
+          if (i < st.cur && !showPast) return;
+          if (sep && rowEl.childElementCount) rowEl.appendChild(h("span", { class: "ci-sep" }));
+          sep = false;
+          rowEl.appendChild(chip(it, i === st.cur ? "now" : i < st.cur ? "past" : "todo"));
+        });
+        if (!rowEl.childElementCount) rowEl.appendChild(h("span", { class: "ci-none" }, "今日无课"));
+        centerNow();
+      }
+      const now2 = nowMin(now);
+      if (islandBar) islandBar.style.width = progressOf(day, st, now2).toFixed(1) + "%";
+      const text = statusText(day, st, now2);
+      if (text) island.title = "课程表（T） · " + text; else island.title = "课程表（T）";
+    }
+
+    /* ---------- 右侧栏 ---------- */
+    const railHead = h("div", { class: "ci-rail-head" });
+    const railList = h("div", { class: "ci-rail-list" });
+    const rail = h("aside", { class: "ci-rail", "aria-label": "今日课程", hidden: true }, [railHead, railList]);
+    document.body.appendChild(rail); // 直接挂 body：内核不会替我们收，onDispose 里摘掉
+
+    function paintRail(now) {
+      if (mode !== "side") return;
+      const wd = weekOf(now);
+      const day = dayOf(plan, wd);
+      const st = locate(day, nowMin(now));
+      const sig = [rev, wd, st.cur, st.next, now.getDate(), pref("ciBar", true)].join("|");
+      if (sig !== railSig) {
+        railSig = sig;
+        railBar = null;
+        railHead.textContent = "";
+        const editBtn = h("button", { class: "btn ghost ci-mini", type: "button" }, "编辑");
+        editBtn.addEventListener("click", () => openPanel("edit"));
+        railHead.append(
+          h("b", {}, "课程表"),
+          h("span", {}, WEEK[wd - 1] + " " + pad2(now.getMonth() + 1) + "/" + pad2(now.getDate())),
+          editBtn
+        );
+        railList.textContent = "";
+        if (!day.length) railList.appendChild(h("div", { class: "ci-none" }, "今日无课"));
+        day.forEach((it, i) => {
+          const state = i === st.cur ? "now" : i < st.cur ? "past" : "todo";
+          const item = h("div", { class: "ci-item " + state + (it.k === "break" ? " brk" : "") }, [
+            h("span", { class: "t" }, it.s + "-" + it.e),
+            h("span", { class: "n" }, it.k === "break" ? (it.n || "课间") : (it.name || "空堂"))
+          ]);
+          if (state === "now" && pref("ciBar", true)) { railBar = h("i", {}); item.appendChild(h("span", { class: "ci-bar" }, railBar)); }
+          railList.appendChild(item);
+        });
+      }
+      if (railBar) railBar.style.width = progressOf(day, st, nowMin(now)).toFixed(1) + "%";
+    }
+
+    /* ---------- 完整面板 ---------- */
+    const hintEl = h("div", { class: "hint" });
+    const tabBox = h("div", { class: "ci-tabs", role: "tablist" });
+    const paneBox = h("div", { class: "ci-body" });
+    const noteEl = h("span", { class: "ci-note" });
+    const resetBtn = h("button", { class: "btn ghost", type: "button" }, "恢复默认");
+    const saveBtn = h("button", { class: "btn primary", type: "button" }, "保存");
+    const closeBtn = h("button", { class: "icon-btn", type: "button", title: "关闭（Esc）",
+      "aria-label": "关闭", html: icon("close") });
+    const footEl = h("div", { class: "ci-foot" }, [noteEl, h("span", { class: "grow" }), resetBtn, saveBtn]);
+    const modal = h("div", { class: "ci-modal", role: "dialog", "aria-modal": "true", "aria-label": "课程表" }, [
+      h("div", { class: "ci-card" }, [
+        h("div", { class: "ci-head" }, [
+          h("div", {}, [h("div", { class: "ttl" }, "课程表"), hintEl]),
+          h("span", { class: "grow" }), tabBox, closeBtn
+        ]),
+        paneBox,
+        footEl
+      ])
+    ]);
+    modal.addEventListener("mousedown", ev => { if (ev.target === modal) api.ui.close(OID); });
+    closeBtn.addEventListener("click", () => api.ui.close(OID));
+
+    const TABS = [["today", "今日"], ["week", "本周"], ["edit", "编辑"]];
+    const tabBtns = TABS.map(([id, label]) => {
+      const b = h("button", { type: "button", role: "tab", "data-tab": id }, label);
+      b.addEventListener("click", () => setTab(id));
+      tabBox.appendChild(b);
+      return b;
+    });
+
+    function setTab(id) {
+      tab = id;
+      tabBtns.forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-tab") === id ? "true" : "false"));
+      const editing = id === "edit";
+      footEl.hidden = !editing;
+      resetBtn.hidden = !editing;
+      saveBtn.hidden = !editing;
+      noteEl.textContent = editing ? "保存时自动按开始时间排序，时间不完整的行会被忽略" : "";
+      paintPanel(new Date(), true);
+    }
+
+    function todayPane(day, st) {
+      if (!day.length) return h("div", { class: "ci-none" }, "今天没有安排课程");
+      const box = h("div", { class: "ci-tl" });
+      day.forEach((it, i) => {
+        const state = i === st.cur ? "now" : i < st.cur ? "past" : "todo";
+        const row = h("div", { class: "ci-tl-row " + state + (it.k === "break" ? " brk" : "") }, [
+          h("span", { class: "time" }, it.s + " - " + it.e),
+          h("span", { class: "name" }, it.k === "break" ? (it.n || "课间") : (it.name || "空堂")),
+          h("span", { class: "tag" }, state === "now" ? "进行中" : state === "past" ? "已结束" : "未开始")
+        ]);
+        if (state === "now" && pref("ciBar", true)) { paneBar = h("i", {}); row.appendChild(h("span", { class: "ci-bar" }, paneBar)); }
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    function weekPane(day, st, wd) {
+      const slots = day.filter(it => it.k === "class");
+      const days = [1, 2, 3, 4, 5];
+      if ([6, 7].some(d => (plan.grid[d] || []).some(Boolean))) days.push(6, 7);
+      const box = h("div", { class: "ci-grid" });
+      box.style.gridTemplateColumns = "96px repeat(" + days.length + ", minmax(0, 1fr))";
+      box.appendChild(h("div", { class: "hd" }, "时间"));
+      days.forEach(d => box.appendChild(h("div", { class: "hd" + (d === wd ? " today" : "") }, WEEK[d - 1])));
+      slots.forEach((it, si) => {
+        box.appendChild(h("div", { class: "tm" }, it.s + "-" + it.e));
+        days.forEach(d => {
+          const name = (plan.grid[d] || [])[si] || "";
+          const isNow = d === wd && st.cur >= 0 && day[st.cur] === it;
+          const cell = h("div", { class: "ci-cell" + (d === wd ? " today" : "") + (isNow ? " now" : "") }, name || "—");
+          const col = name ? subjectColor(name) : null;
+          if (col) { cell.style.background = col.soft; cell.style.color = col.ink; }
+          if (isNow && pref("ciBar", true)) { paneBar = h("i", {}); cell.appendChild(h("span", { class: "ci-bar" }, paneBar)); }
+          box.appendChild(cell);
+        });
+      });
+      return box;
+    }
+
+    function timeRow(t, i) {
+      const sIn = h("input", { type: "time" });
+      const eIn = h("input", { type: "time" });
+      sIn.value = t.s;
+      eIn.value = t.e;
+      sIn.addEventListener("input", () => { draft.times[i].s = sIn.value; });
+      eIn.addEventListener("input", () => { draft.times[i].e = eIn.value; });
+      const kind = h("select", {}, [h("option", { value: "class" }, "课程"), h("option", { value: "break" }, "课间")]);
+      kind.value = t.k;
+      kind.addEventListener("change", () => {
+        draft.times[i].k = kind.value;
+        if (kind.value === "class") draft.times[i].n = "";
+        rerenderEdit();
+      });
+      const nameIn = h("input", { type: "text", maxlength: "12", placeholder: "课间名称（如 课间操）" });
+      nameIn.value = t.n;
+      nameIn.addEventListener("input", () => { draft.times[i].n = nameIn.value; });
+      const del = h("button", { class: "icon-btn", type: "button", title: "删除这一行",
+        "aria-label": "删除这一行", html: icon("trash") });
+      del.addEventListener("click", () => { draft.times.splice(i, 1); rerenderEdit(); });
+      return h("div", { class: "ci-trow" }, [
+        h("span", { class: "idx" }, String(i + 1)), sIn, eIn, kind,
+        t.k === "break" ? nameIn : h("span", { class: "ci-gap" }), del
+      ]);
+    }
+
+    function editPane() {
+      if (!draft) draft = JSON.parse(JSON.stringify(plan));
+      const rows = h("div", {});
+      draft.times.forEach((t, i) => rows.appendChild(timeRow(t, i)));
+      const addClass = h("button", { class: "btn", type: "button" }, "添加课程");
+      const addBreak = h("button", { class: "btn", type: "button" }, "添加课间");
+      addClass.addEventListener("click", () => { draft.times.push({ s: "", e: "", k: "class", n: "" }); rerenderEdit(); });
+      addBreak.addEventListener("click", () => { draft.times.push({ s: "", e: "", k: "break", n: "" }); rerenderEdit(); });
+      const timesSec = h("div", { class: "sec" }, [
+        h("h4", {}, "时间表"), rows, h("div", { class: "ci-add" }, [addClass, addBreak])
+      ]);
+
+      const slots = draft.times.filter(t => t.k === "class");
+      const g = h("div", { class: "ci-eg" });
+      g.style.gridTemplateColumns = "96px repeat(7, minmax(0, 1fr))";
+      g.appendChild(h("div", { class: "hd" }, "时间"));
+      for (let d = 1; d <= 7; d++) g.appendChild(h("div", { class: "hd" }, WEEK[d - 1]));
+      slots.forEach((t, si) => {
+        g.appendChild(h("div", { class: "tm" }, (t.s || "--:--") + "-" + (t.e || "--:--")));
+        for (let d = 1; d <= 7; d++) {
+          const inp = h("input", { type: "text", maxlength: "8", placeholder: "—" });
+          inp.value = (draft.grid[d] || [])[si] || "";
+          inp.addEventListener("input", () => {
+            if (!Array.isArray(draft.grid[d])) draft.grid[d] = [];
+            draft.grid[d][si] = inp.value;
+          });
+          g.appendChild(inp);
+        }
+      });
+      return h("div", { class: "ci-edit" }, [timesSec, h("div", { class: "sec" }, [h("h4", {}, "课表（周一至周日）"), g])]);
+    }
+
+    function rerenderEdit() {
+      paneSig = "";
+      paintPanel(new Date(), true);
+    }
+
+    function paintPanel(now, force) {
+      const wd = weekOf(now);
+      const day = dayOf(plan, wd);
+      const st = locate(day, nowMin(now));
+      const sig = [tab, rev, wd, st.cur, st.next, now.getDate()].join("|");
+      if (force || sig !== paneSig) {
+        paneSig = sig;
+        paneBar = null;
+        paneBox.textContent = "";
+        if (tab === "today") paneBox.appendChild(todayPane(day, st));
+        else if (tab === "week") paneBox.appendChild(weekPane(day, st, wd));
+        else paneBox.appendChild(editPane());
+      }
+      const n = nowMin(now);
+      if (paneBar) paneBar.style.width = progressOf(day, st, n).toFixed(1) + "%";
+      const text = WEEK[wd - 1] + " " + pad2(now.getMonth() + 1) + "/" + pad2(now.getDate()) + " · " + statusText(day, st, n);
+      if (hintEl.textContent !== text) hintEl.textContent = text;
+    }
+
+    function commit(next, msg) {
+      plan = next;
+      rev++;
+      draft = null;
+      islandSig = railSig = paneSig = "";
+      api.kv.set(PLAN_KEY, plan);
+      setTab(tab);
+      tick();
+      api.ui.toast(msg);
+    }
+
+    saveBtn.addEventListener("click", () => {
+      if (!draft) return;
+      const before = draft.times.length;
+      const next = normPlan(draft);
+      const dropped = before - next.times.length;
+      commit(next, dropped > 0 ? "已保存，忽略 " + dropped + " 行时间不完整的记录" : "课程表已保存");
+    });
+    resetBtn.addEventListener("click", () => commit(normPlan(DEFAULT_PLAN), "已恢复默认课表"));
+
+    function openPanel(which) {
+      if (which) tab = which;
+      setTab(tab);
+      if (!api.ui.isOpen(OID)) api.ui.open(OID, modal);
+    }
+    function togglePanel() {
+      if (api.ui.isOpen(OID)) api.ui.close(OID);
+      else openPanel();
+    }
+
+    /* ---------- 位置与心跳 ---------- */
+    function applyMode() {
+      mode = pref("ciPos", "top") === "side" ? "side" : "top";
+      island.hidden = mode === "side";
+      rail.hidden = mode !== "side";
+      document.body.classList.toggle("ci-rail-on", mode === "side");
+      islandSig = railSig = "";
+      relayout();
+    }
+
+    function tick() {
+      const now = new Date();
+      paintIsland(now);
+      paintRail(now);
+      if (api.ui.isOpen(OID)) paintPanel(now, false);
+    }
+
+    api.prefs.onChange(ev => {
+      if (ev.reset || !ev.key || MY_SETTINGS.has(ev.key)) {
+        applyMode();
+        paneSig = "";
+        tick();
+      }
+    });
+    api.bus.on(api.events.APP_READY, () => { applyMode(); tick(); });
+
+    api.commands.register({
+      id: "classisland.timetable.toggle", title: "课程表", icon: "ci-timetable",
+      run: togglePanel,
+      keybind: { combo: "t", label: "T" }
+    });
+    api.commands.register({ id: "classisland.timetable.open", title: "打开课程表面板", run: () => openPanel() });
+
+    api.services.register(OID, {
+      plan: () => JSON.parse(JSON.stringify(plan)),
+      today: () => dayOf(plan, weekOf(new Date())),
+      save: next => commit(normPlan(next), "课程表已保存"),
+      open: openPanel,
+      toggle: togglePanel
+    });
+
+    api.onDispose(() => {
+      disposed = true;
+      if (timer) { clearInterval(timer); timer = null; }
+      window.removeEventListener("resize", relayout);
+      document.documentElement.style.removeProperty("--ci-rail-top");
+      document.body.classList.remove("ci-rail-on");
+      rail.remove();
+      api.ui.close(OID);
+    });
+
+    applyMode();
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+};
